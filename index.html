@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ludología Educativa · Aprendizaje Basado en Retos y Gamificación</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.0/index.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#f6f5f1;
+    --bg-alt:#eceae3;
+    --ink:#141414;
+    --ink-soft:#3a3a3a;
+    --muted:#7a7a78;
+    --line:#d9d6cd;
+    --accent:#2b4eff;
+    --accent-2:#ff5b2e;
+    --accent-3:#0fa968;
+    --accent-4:#8b5cf6;
+    --card:#ffffff;
+    --shadow:0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(20,20,20,.06);
+  }
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1240px;margin:0 auto;padding:0 28px}
+
+  /* NAV */
+  nav.top{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    backdrop-filter:blur(14px);
+    background:rgba(246,245,241,.78);
+    border-bottom:1px solid transparent;
+    transition:all .3s ease;
+  }
+  nav.top.scrolled{border-bottom-color:var(--line)}
+  nav .inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-weight:700;font-size:18px;letter-spacing:-.02em}
+  .logo-mark{width:28px;height:28px;border-radius:8px;background:var(--ink);display:grid;place-items:center;color:var(--bg);font-size:13px;font-weight:700}
+  .nav-links{display:flex;gap:28px;font-size:14px;color:var(--ink-soft)}
+  .nav-links a{position:relative;padding:6px 0;transition:color .2s}
+  .nav-links a:hover{color:var(--ink)}
+  .nav-links a.active{color:var(--ink);font-weight:500}
+  .nav-links a.active::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--accent);border-radius:2px}
+  .nav-cta{display:flex;align-items:center;gap:14px}
+  .progress-pill{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .progress-bar-mini{width:80px;height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+  .progress-bar-mini .fill{height:100%;background:var(--accent);width:0%;transition:width .3s}
+  .burger{display:none;background:none;border:none;cursor:pointer;font-size:22px}
+
+  /* HERO */
+  .hero{padding:140px 0 80px;position:relative;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:60px;align-items:end}
+  .hero-tag{display:inline-flex;align-items:center;gap:10px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink-soft);background:var(--card);margin-bottom:28px}
+  .hero-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-3);box-shadow:0 0 0 4px rgba(15,169,104,.15)}
+  .hero h1{font-size:clamp(40px,6.2vw,84px);font-weight:600}
+  .hero h1 .accent{color:var(--accent);font-style:italic;font-weight:500}
+  .hero h1 .accent-2{color:var(--accent-2);font-style:italic;font-weight:500}
+  .hero p.lead{font-size:18px;color:var(--ink-soft);margin-top:28px;max-width:560px}
+  .hero-meta{display:flex;gap:32px;margin-top:40px;padding-top:28px;border-top:1px solid var(--line)}
+  .hero-meta .m{flex:1}
+  .hero-meta .m .k{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:6px}
+  .hero-meta .m .v{font-family:'Space Grotesk';font-size:22px;font-weight:500}
+  .hero-visual{position:relative;aspect-ratio:1/1;max-width:520px;justify-self:end}
+  .hero-visual img{width:100%;height:100%;object-fit:cover;border-radius:24px;box-shadow:var(--shadow)}
+  .hero-badge{position:absolute;background:var(--card);padding:14px 18px;border-radius:14px;box-shadow:var(--shadow);font-size:13px;display:flex;align-items:center;gap:10px}
+  .hero-badge .ic{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:16px}
+  .hero-badge.b1{top:8%;left:-20px;animation:float 6s ease-in-out infinite}
+  .hero-badge.b2{bottom:14%;right:-10px;animation:float 6s ease-in-out infinite .8s}
+  .hero-badge.b3{bottom:40%;left:-30px;animation:float 6s ease-in-out infinite 1.6s}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+  /* MARQUEE */
+  .marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;overflow:hidden;background:var(--bg-alt)}
+  .marquee-track{display:flex;gap:48px;animation:scroll 40s linear infinite;white-space:nowrap;font-family:'Space Grotesk';font-size:14px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em}
+  .marquee-track span{display:flex;align-items:center;gap:48px}
+  .marquee-track span::after{content:"✦";color:var(--accent)}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* SECTIONS */
+  section{padding:100px 0;position:relative}
+  .section-head{max-width:720px;margin-bottom:60px}
+  .section-num{font-family:'Space Grotesk';font-size:13px;color:var(--accent);letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .section-num::before{content:"";width:24px;height:1px;background:var(--accent)}
+  .section-head h2{font-size:clamp(32px,4.4vw,56px);margin-bottom:18px}
+  .section-head p{font-size:17px;color:var(--ink-soft);max-width:620px}
+
+  /* CONCEPTOS */
+  .concepts{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  .concept{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:36px;transition:all .3s;cursor:pointer;position:relative;overflow:hidden}
+  .concept:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:transparent}
+  .concept::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 60%,rgba(43,78,255,.04));opacity:0;transition:opacity .3s}
+  .concept:hover::before{opacity:1}
+  .concept .emoji{font-size:32px;margin-bottom:18px;display:inline-block}
+  .concept h3{font-size:22px;margin-bottom:10px}
+  .concept .sub{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px}
+  .concept p{font-size:15px;color:var(--ink-soft);margin-bottom:18px}
+  .concept .example{background:var(--bg);border-radius:12px;padding:16px;font-size:14px;color:var(--ink-soft);border-left:3px solid var(--accent)}
+  .concept .example strong{color:var(--ink);display:block;margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  .concept.c1:hover{border-color:var(--accent)}
+  .concept.c2:hover{border-color:var(--accent-2)}
+  .concept.c3:hover{border-color:var(--accent-3)}
+  .concept.c4:hover{border-color:var(--accent-4)}
+
+  /* QUIZ */
+  .quiz-block{background:var(--ink);color:var(--bg);border-radius:28px;padding:56px;margin:80px 0;position:relative;overflow:hidden}
+  .quiz-block::before{content:"";position:absolute;top:-50%;right:-20%;width:600px;height:600px;background:radial-gradient(circle,rgba(43,78,255,.2),transparent 60%);pointer-events:none}
+  .quiz-block::after{content:"";position:absolute;bottom:-50%;left:-20%;width:500px;height:500px;background:radial-gradient(circle,rgba(255,91,46,.15),transparent 60%);pointer-events:none}
+  .quiz-inner{position:relative;z-index:2;max-width:760px;margin:0 auto}
+  .quiz-label{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:999px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px}
+  .quiz-label .pulse{width:6px;height:6px;border-radius:50%;background:var(--accent-2);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .quiz-block h3{font-size:clamp(22px,2.4vw,30px);margin-bottom:28px;line-height:1.3}
+  .quiz-options{display:grid;gap:12px}
+  .quiz-opt{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px 22px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:16px;font-size:15px;text-align:left;color:var(--bg);font-family:inherit;width:100%}
+  .quiz-opt:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);transform:translateX(4px)}
+  .quiz-opt .letter{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-family:'Space Grotesk';font-weight:600;font-size:14px;flex-shrink:0}
+  .quiz-opt.correct{background:rgba(15,169,104,.15);border-color:var(--accent-3)}
+  .quiz-opt.correct .letter{background:var(--accent-3);color:var(--ink)}
+  .quiz-opt.wrong{background:rgba(255,91,46,.12);border-color:var(--accent-2)}
+  .quiz-opt.wrong .letter{background:var(--accent-2);color:var(--ink)}
+  .quiz-opt.disabled{pointer-events:none;opacity:.5}
+  .quiz-feedback{margin-top:22px;padding:18px 22px;border-radius:12px;font-size:14px;display:none;animation:fadeIn .4s}
+  .quiz-feedback.show{display:block}
+  .quiz-feedback.ok{background:rgba(15,169,104,.12);border:1px solid rgba(15,169,104,.3);color:#a8e6c7}
+  .quiz-feedback.bad{background:rgba(255,91,46,.12);border:1px solid rgba(255,91,46,.3);color:#ffb199}
+  .quiz-feedback strong{display:block;margin-bottom:4px;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  /* MDA */
+  .mda-section{background:var(--bg-alt)}
+  .mda-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .mda-card{background:var(--card);border-radius:20px;padding:32px;border:1px solid var(--line);position:relative;overflow:hidden;transition:transform .3s}
+  .mda-card:hover{transform:translateY(-4px)}
+  .mda-card .num{font-family:'Space Grotesk';font-size:72px;font-weight:600;line-height:1;color:var(--line);position:absolute;top:16px;right:20px}
+  .mda-card h4{font-size:24px;margin-bottom:12px;position:relative}
+  .mda-card .tag{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:10px;position:relative}
+  .mda-card p{font-size:15px;color:var(--ink-soft);position:relative}
+  .mda-card.m1{border-top:3px solid var(--accent)}
+  .mda-card.m2{border-top:3px solid var(--accent-2)}
+  .mda-card.m3{border-top:3px solid var(--accent-4)}
+
+  /* STAGES */
+  .stages{display:grid;grid-template-columns:280px 1fr;gap:40px;align-items:start}
+  .stage-nav{display:flex;flex-direction:column;gap:8px;position:sticky;top:100px}
+  .stage-btn{background:transparent;border:1px solid var(--line);border-radius:14px;padding:18px 20px;text-align:left;cursor:pointer;transition:all .25s;font-family:inherit;color:var(--ink)}
+  .stage-btn:hover{border-color:var(--ink)}
+  .stage-btn.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .stage-btn .age{font-size:11px;text-transform:uppercase;letter-spacing:.1em;opacity:.6;margin-bottom:4px}
+  .stage-btn .name{font-family:'Space Grotesk';font-size:17px;font-weight:500}
+  .stage-content{background:var(--card);border-radius:24px;padding:44px;border:1px solid var(--line);min-height:420px}
+  .stage-panel{display:none;animation:fadeIn .4s}
+  .stage-panel.active{display:block}
+  .stage-panel .icon-big{font-size:48px;margin-bottom:20px}
+  .stage-panel h3{font-size:32px;margin-bottom:14px}
+  .stage-panel .motiv{font-size:15px;color:var(--muted);margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+  .stage-panel .motiv strong{color:var(--ink)}
+  .stage-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+  .stage-box{background:var(--bg);border-radius:14px;padding:22px}
+  .stage-box .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:8px;font-weight:600}
+  .stage-box p{font-size:14px;color:var(--ink-soft)}
+
+  /* TABLE */
+  .table-wrap{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .table-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:900px}
+  thead{background:var(--bg-alt)}
+  th{text-align:left;padding:18px 22px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}
+  td{padding:22px;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink-soft);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--bg)}
+  td:first-child{font-family:'Space Grotesk';font-weight:600;color:var(--ink);font-size:16px}
+  .tag-pill{display:inline-block;padding:3px 10px;background:var(--bg-alt);border-radius:999px;font-size:11px;color:var(--ink-soft);margin-right:4px;margin-bottom:4px}
+  .tag-pill.pro{background:rgba(15,169,104,.12);color:var(--accent-3)}
+  .tag-pill.con{background:rgba(255,91,46,.1);color:var(--accent-2)}
+
+  /* CONCLUSION */
+  .conclusion{background:var(--ink);color:var(--bg);border-radius:32px;padding:80px 60px;margin:40px 0;position:relative;overflow:hidden}
+  .conclusion::before{content:"";position:absolute;top:-100px;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(43,78,255,.25),transparent 70%)}
+  .conclusion::after{content:"";position:absolute;bottom:-100px;left:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(255,91,46,.2),transparent 70%)}
+  .conclusion-inner{position:relative;z-index:2;max-width:860px;margin:0 auto;text-align:center}
+  .conclusion h2{font-size:clamp(32px,4vw,52px);margin-bottom:24px}
+  .conclusion h2 em{color:var(--accent-2);font-style:italic;font-weight:500}
+  .conclusion p{font-size:18px;color:rgba(246,245,241,.75);line-height:1.7}
+  .conclusion .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:50px;padding-top:40px;border-top:1px solid rgba(255,255,255,.1)}
+  .conclusion .stat .n{font-family:'Space Grotesk';font-size:44px;font-weight:600;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .conclusion .stat .l{font-size:13px;color:rgba(246,245,241,.6);margin-top:6px}
+
+  /* FOOTER */
+  footer{padding:60px 0 40px;border-top:1px solid var(--line)}
+  .foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;font-size:13px;color:var(--muted)}
+  .foot a:hover{color:var(--ink)}
+
+  /* REVEAL */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
+  .reveal.in{opacity:1;transform:translateY(0)}
+
+  /* RESPONSIVE */
+  @media(max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .hero-visual{max-width:100%;justify-self:start}
+    .concepts{grid-template-columns:1fr}
+    .mda-grid{grid-template-columns:1fr}
+    .stages{grid-template-columns:1fr}
+    .stage-nav{flex-direction:row;overflow-x:auto;position:static;padding-bottom:8px}
+    .stage-btn{min-width:180px;flex-shrink:0}
+    .stage-row{grid-template-columns:1fr}
+    .nav-links{display:none}
+    .quiz-block{padding:36px 24px;border-radius:20px}
+    .conclusion{padding:50px 28px;border-radius:24px}
+    .conclusion .stats{grid-template-columns:1fr;gap:20px}
+    section{padding:70px 0}
+    .hero{padding:110px 0 50px}
+    .hero-meta{flex-direction:column;gap:18px}
+  }
+</style>
+</head>
+<body>
+
+<nav class="top" id="topnav">
+  <div class="container inner">
+    <a href="#" class="logo">
+      <span class="logo-mark">L</span>
+      Ludología Educativa
+    </a>
+    <div class="nav-links">
+      <a href="#conceptos" data-nav>Conceptos</a>
+      <a href="#mda" data-nav>Modelo MDA</a>
+      <a href="#etapas" data-nav>Etapas</a>
+      <a href="#herramientas" data-nav>Herramientas</a>
+    </div>
+    <div class="nav-cta">
+      <div class="progress-pill"><span id="quizCount">0</span>/4 retos</div>
+      <div class="progress-bar-mini"><div class="fill" id="progressFill"></div></div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-tag"><span class="dot"></span>Arquitectura del aprendizaje · Ed. 2026</div>
+        <h1>Aprender jugando,<br><span class="accent">retando</span> lo que<br>creíamos <span class="accent-2">saber.</span></h1>
+        <p class="lead">Una exploración visual sobre el Aprendizaje Basado en Retos, Juegos, Serious Games y Gamificación: estrategias pedagógicas transgeneracionales que transforman el consumo pasivo de información en experiencias inmersivas y medibles.</p>
+        <div class="hero-meta">
+          <div class="m"><div class="k">Marco teórico</div><div class="v">Dewey · Piaget · Mayer</div></div>
+          <div class="m"><div class="k">Alcance</div><div class="v">Educación Básica → Corporativo</div></div>
+          <div class="m"><div class="k">Enfoque</div><div class="v">Modelo MDA</div></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img id="heroImg" src="" alt="Gamificación y aprendizaje digital">
+        <div class="hero-badge b1"><div class="ic" style="background:#2b4eff22;color:#2b4eff">🎯</div><div><strong style="display:block;font-size:13px">Retos reales</strong><span style="color:var(--muted);font-size:12px">Contexto social</span></div></div>
+        <div class="hero-badge b2"><div class="ic" style="background:#ff5b2e22;color:#ff5b2e">🎮</div><div><strong style="display:block;font-size:13px">Juego serio</strong><span style="color:var(--muted);font-size:12px">Propósito explícito</span></div></div>
+        <div class="hero-badge b3"><div class="ic" style="background:#0fa96822;color:#0fa968">🏅</div><div><strong style="display:block;font-size:13px">Gamificación</strong><span style="color:var(--muted);font-size:12px">Enganche conductual</span></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="marquee-track">
+    <span>Aprendizaje Basado en Retos</span><span>ABJ · Aprendizaje Basado en Juegos</span><span>Serious Games</span><span>Gamificación</span><span>Modelo MDA</span><span>Transgeneracional</span>
+    <span>Aprendizaje Basado en Retos</span><span>ABJ · Aprendizaje Basado en Juegos</span><span>Serious Games</span><span>Gamificación</span><span>Modelo MDA</span><span>Transgeneracional</span>
+  </div>
+</div>
+
+<!-- CONCEPTOS -->
+<section id="conceptos">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-num">01 · Fundamentos</div>
+      <h2>Cuatro pilares, una misma convicción pedagógica.</h2>
+      <p>Cada enfoque responde a una necesidad distinta del proceso de enseñanza-aprendizaje, pero todos comparten la premisa de que el error es mecánica, no fracaso.</p>
+    </div>
+
+    <div class="concepts">
+      <div class="concept c1 reveal">
+        <div class="emoji">🚀</div>
+        <div class="sub">ABR · Apple Education · 2008</div>
+        <h3>Aprendizaje Basado en Retos</h3>
+        <p>Metodología activa donde los estudiantes abordan una problemática real, abierta y socialmente relevante para co-diseñar e implementar una solución concreta. Sustentada en Dewey y Piaget.</p>
+        <div class="example">
+          <strong>Ejemplo aplicado</strong>
+          Diseñar un plan de contingencia vecinal frente a inundaciones: problemática real, investigación interdisciplinaria, implementación física y defensa pública ante autoridades.
+        </div>
+      </div>
+
+      <div class="concept c2 reveal">
+        <div class="emoji">🎮</div>
+        <div class="sub">ABJ · Richard Mayer</div>
+        <h3>Aprendizaje Basado en Juegos</h3>
+        <p>Uso de juegos ya existentes, digitales o analógicos, como vehículos instruccionales directos para asimilar o evaluar contenido curricular específico. Se apoya en la teoría del Aprendizaje Multimedia.</p>
+        <div class="example">
+          <strong>Ejemplo aplicado</strong>
+          Jugar <em>Civilization</em> para comprender geopolítica medieval: el profesor alinea partidas a objetivos específicos y realiza un debriefing obligatorio para conectar vivencias lúdicas con teoría formal.
+        </div>
+      </div>
+
+      <div class="concept c3 reveal">
+        <div class="emoji">🎯</div>
+        <div class="sub">Serious Games · Clark C. Abt · 1970</div>
+        <h3>Juegos Serios</h3>
+        <p>Software interactivo diseñado desde su origen con propósito educativo explícito, subordinando el entretenimiento al aprendizaje. La condición de victoria se alinea con el objetivo pedagógico.</p>
+        <div class="example">
+          <strong>Ejemplo aplicado</strong>
+          <em>DragonBox Numbers</em>: construido desde cero para enseñar matemáticas básicas, con obstáculos progresivos, sistema de puntos y retroalimentación donde fallar es un paso natural del aprendizaje.
+        </div>
+      </div>
+
+      <div class="concept c4 reveal">
+        <div class="emoji">🏅</div>
+        <div class="sub">Gamificación · Deterding · Kapp</div>
+        <h3>Gamificación</h3>
+        <p>Incorporación de mecánicas, dinámicas y elementos estéticos de los juegos en entornos no lúdicos para potenciar motivación, compromiso y modificar comportamientos específicos.</p>
+        <div class="example">
+          <strong>Ejemplo aplicado</strong>
+          Literatura como "Campaña de Exploración": calificaciones → XP acumulativos, entregas → insignias digitales, lecturas → misiones secundarias, subir de nivel → privilegios didácticos reales.
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ 1 -->
+    <div class="quiz-block reveal" data-quiz="1">
+      <div class="quiz-inner">
+        <div class="quiz-label"><span class="pulse"></span>Reto interactivo · 01</div>
+        <h3>Un profesor utiliza <em>Civilization</em> en clase, alinea las partidas a objetivos curriculares y realiza un debriefing posterior. ¿Qué enfoque pedagógico está aplicando?</h3>
+        <div class="quiz-options">
+          <button class="quiz-opt" data-correct="false"><span class="letter">A</span>Aprendizaje Basado en Retos (ABR)</button>
+          <button class="quiz-opt" data-correct="true"><span class="letter">B</span>Aprendizaje Basado en Juegos (ABJ)</button>
+          <button class="quiz-opt" data-correct="false"><span class="letter">C</span>Juego Serio (Serious Game)</button>
+          <button class="quiz-opt" data-correct="false"><span class="letter">D</span>Gamificación pura</button>
+        </div>
+        <div class="quiz-feedback ok"><strong>✓ Correcto</strong>Es ABJ porque se utiliza un juego preexistente (Civilization) con objetivos curriculares alineados y un debriefing obligatorio. El juego no fue diseñado para enseñar.</div>
+        <div class="quiz-feedback bad"><strong>✗ No exactamente</strong>La clave está en que <em>Civilization</em> es un juego comercial preexistente, no diseñado para enseñar. Eso lo convierte en ABJ, no en Serious Game.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MDA -->
+<section id="mda" class="mda-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-num">02 · Diseño</div>
+      <h2>Modelo MDA: la arquitectura invisible del juego.</h2>
+      <p>Para que un recurso didáctico gamificado no se quede en recompensas superficiales, debe estructurarse bajo tres capas interdependientes: mecánicas, dinámicas y estética narrativa.</p>
+    </div>
+
+    <div class="mda-grid">
+      <div class="mda-card m1 reveal">
+        <div class="num">01</div>
+        <div class="tag">Mecánicas</div>
+        <h4>Las reglas del aula</h4>
+        <p>Tablas de puntuación, misiones estructuradas, niveles de dificultad escalonados y sistemas de retroalimentación inmediata. Son el esqueleto formal del diseño.</p>
+      </div>
+      <div class="mda-card m2 reveal">
+        <div class="num">02</div>
+        <div class="tag">Dinámicas</div>
+        <h4>Comportamientos emergentes</h4>
+        <p>Las conductas humanas que las mecánicas despiertan: competencia sana, colaboración grupal, estatus en la comunidad de aprendizaje o libre exploración de contenidos.</p>
+      </div>
+      <div class="mda-card m3 reveal">
+        <div class="num">03</div>
+        <div class="tag">Estética / Narrativa</div>
+        <h4>La experiencia emocional</h4>
+        <p>El hilo conductor visual y narrativo que envuelve el material. Ejemplo: "La tripulación rescatando el conocimiento perdido" da coherencia contextual a cada cuestionario.</p>
+      </div>
+    </div>
+
+    <!-- QUIZ 2 -->
+    <div class="quiz-block reveal" data-quiz="2">
+      <div class="quiz-inner">
+        <div class="quiz-label"><span class="pulse"></span>Reto interactivo · 02</div>
+        <h3>En el modelo MDA, ¿qué capa describe los <em>comportamientos humanos</em> que las reglas del juego despiertan en los estudiantes?</h3>
+        <div class="quiz-options">
+          <button class="quiz-opt" data-correct="false"><span class="letter">A</span>Mecánicas</button>
+          <button class="quiz-opt" data-correct="true"><span class="letter">B</span>Dinámicas</button>
+          <button class="quiz-opt" data-correct="false"><span class="letter">C</span>Estética narrativa</button>
+          <button class="quiz-opt" data-correct="false"><span class="letter">D</span>Retroalimentación</button>
+        </div>
+        <div class="quiz-feedback ok"><strong>✓ Correcto</strong>Las dinámicas son exactamente eso: los comportamientos emergentes (competencia, colaboración, exploración) que surgen cuando los estudiantes interactúan con las mecánicas.</div>
+        <div class="quiz-feedback bad"><strong>✗ Revisa la definición</strong>Las mecánicas son las reglas; la estética es la experiencia emocional. Las <em>dinámicas</em> son los comportamientos humanos que surgen entre ambas capas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STAGES -->
+<section id="etapas">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-num">03 · Transgeneracional</div>
+      <h2>Una misma estrategia, cuatro motores motivacionales distintos.</h2>
+      <p>La aplicación exitosa de estas metodologías varía radicalmente según la edad. Lo que engancha a un niño de 8 años puede frustrar a un adulto o aburrir a un ejecutivo.</p>
+    </div>
+
+    <div class="stages reveal">
+      <div class="stage-nav">
+        <button class="stage-btn active" data-stage="k12"><div class="age">05 — 17 años</div><div class="name">👦 Infancia y Adolescencia</div></button>
+        <button class="stage-btn" data-stage="uni"><div class="age">18 — 25 años</div><div class="name">🎓 Educación Superior</div></button>
+        <button class="stage-btn" data-stage="corp"><div class="age">25 — 60 años</div><div class="name">💼 Corporativo</div></button>
+        <button class="stage-btn" data-stage="senior"><div class="age">+60 años</div><div class="name">👴 Adultos Mayores</div></button>
+      </div>
+
+      <div class="stage-content">
+        <div class="stage-panel active" data-panel="k12">
+          <div class="icon-big">👦</div>
+          <h3>Infancia y Adolescencia</h3>
+          <div class="motiv"><strong>Motor motivacional:</strong> gratificación inmediata, reconocimiento de pares y diversión constante.</div>
+          <div class="stage-row">
+            <div class="stage-box"><div class="lbl">Enfoque ABR</div><p>Retos sumamente locales y tangibles: optimizar el reciclaje del aula o diseñar un menú escolar saludable.</p></div>
+            <div class="stage-box"><div class="lbl">Juegos y Gamificación</div><p>Recompensas visuales rápidas, avatares personalizables, barras de progreso y tablas de clasificación a corto plazo.</p></div>
+          </div>
+        </div>
+
+        <div class="stage-panel" data-panel="uni">
+          <div class="icon-big">🎓</div>
+          <h3>Educación Superior</h3>
+          <div class="motiv"><strong>Motor motivacional:</strong> dominio de competencias profesionales, autoeficacia y estatus académico o laboral.</div>
+          <div class="stage-row">
+            <div class="stage-box"><div class="lbl">Enfoque ABR</div><p>Retos reales con empresas, ONGs u organizaciones externas para resolver problemas técnicos, científicos o sociales de alta complejidad.</p></div>
+            <div class="stage-box"><div class="lbl">Juegos y Gamificación</div><p>Dinámicas sutiles, maduras y elegantes. Los sistemas de puntos infantiles generan rechazo si no hay valor utilitario directo.</p></div>
+          </div>
+        </div>
+
+        <div class="stage-panel" data-panel="corp">
+          <div class="icon-big">💼</div>
+          <h3>Entorno Corporativo</h3>
+          <div class="motiv"><strong>Motor motivacional:</strong> autonomía, retorno de inversión del tiempo, aplicabilidad inmediata y seguridad psicológica.</div>
+          <div class="stage-row">
+            <div class="stage-box"><div class="lbl">Enfoque ABR</div><p>Hackathons de innovación abierta, metodologías ágiles (Design Thinking, Scrum) y células de resolución de incidentes bajo presión real.</p></div>
+            <div class="stage-box"><div class="lbl">Juegos y Gamificación</div><p>Simuladores de riesgo de negocios o escape rooms directivos: entornos controlados donde cometer errores graves no arriesga capital real.</p></div>
+          </div>
+        </div>
+
+        <div class="stage-panel" data-panel="senior">
+          <div class="icon-big">👴</div>
+          <h3>Adultos Mayores</h3>
+          <div class="motiv"><strong>Motor motivacional:</strong> socialización, estimulación cognitiva, bienestar emocional y crecimiento personal libre de presiones evaluativas.</div>
+          <div class="stage-row">
+            <div class="stage-box"><div class="lbl">Enfoque ABR</div><p>Retos de autonomía digital cotidianos (gestión segura de trámites en línea) o proyectos de memoria e identidad comunitaria.</p></div>
+            <div class="stage-box"><div class="lbl">Juegos y Gamificación</div><p>Se elimina la competencia agresiva y el estrés del reloj. Repetición espaciada, colaboración grupal y progreso flexible para prevenir frustración.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ 3 -->
+    <div class="quiz-block reveal" data-quiz="3">
+      <div class="quiz-inner">
+        <div class="quiz-label"><span class="pulse"></span>Reto interactivo · 03</div>
+        <h3>Un equipo directivo participa en un simulador de crisis financiera donde pueden cometer errores estratégicos graves sin arriesgar capital real. ¿A qué etapa corresponde este diseño?</h3>
+        <div class="quiz-options">
+          <button class="quiz-opt" data-correct="false"><span class="letter">A</span>Infancia y Adolescencia (K-12)</button>
+          <button class="quiz-opt" data-correct="false"><span class="letter">B</span>Educación Superior</button>
+          <button class="quiz-opt" data-correct="true"><span class="letter">C</span>Entorno Corporativo</button>
+          <button class="quiz-opt" data-correct="false"><span class="letter">D</span>Adultos Mayores</button>
+        </div>
+        <div class="quiz-feedback ok"><strong>✓ Correcto</strong>Los simuladores de riesgo de negocios son característicos del entorno corporativo: permiten errores graves en entornos controlados sin arriesgar capital real.</div>
+        <div class="quiz-feedback bad"><strong>✗ Revisa las etapas</strong>La clave está en "equipo directivo" y "sin arriesgar capital real": eso define al entorno corporativo, donde la seguridad psicológica y el ROI del tiempo son prioritarios.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HERRAMIENTAS -->
+<section id="herramientas">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-num">04 · Ecosistema</div>
+      <h2>Matriz comparativa de herramientas digitales.</h2>
+      <p>Nueve plataformas que cubren desde educación infantil hasta entornos corporativos, cada una con fortalezas y limitaciones específicas según el contexto de uso.</p>
+    </div>
+
+    <div class="table-wrap reveal">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Herramienta</th>
+              <th>Aplicación principal</th>
+              <th>Público</th>
+              <th>Ventajas</th>
+              <th>Desventajas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Blooket</td>
+              <td>Cuestionarios con minijuegos competitivos (estrategia, defensa de torres)</td>
+              <td><span class="tag-pill">K-12</span></td>
+              <td><span class="tag-pill pro">Alta rejugabilidad</span><span class="tag-pill pro">Motivación extrema</span></td>
+              <td><span class="tag-pill con">Dispersión cognitiva</span></td>
+            </tr>
+            <tr>
+              <td>Educaplay</td>
+              <td>Recursos multimedia: crucigramas, mapas, sopas de letras</td>
+              <td><span class="tag-pill">Primaria</span><span class="tag-pill">Secundaria</span><span class="tag-pill">Adultos</span></td>
+              <td><span class="tag-pill pro">Biblioteca comunitaria</span><span class="tag-pill pro">Integración LMS</span></td>
+              <td><span class="tag-pill con">Anuncios invasivos</span></td>
+            </tr>
+            <tr>
+              <td>Wordwall</td>
+              <td>Plantillas que cambian de formato con un clic (ruedas, laberintos)</td>
+              <td><span class="tag-pill">Infantil</span><span class="tag-pill">Idiomas</span></td>
+              <td><span class="tag-pill pro">Versatilidad total</span></td>
+              <td><span class="tag-pill con">Plan gratuito limitado</span></td>
+            </tr>
+            <tr>
+              <td>Quizlet</td>
+              <td>Flashcards dinámicas y Quizlet Live</td>
+              <td><span class="tag-pill">Bachillerato</span><span class="tag-pill">Universitario</span></td>
+              <td><span class="tag-pill pro">Repetición espaciada</span><span class="tag-pill pro">Términos complejos</span></td>
+              <td><span class="tag-pill con">Analíticas de pago</span></td>
+            </tr>
+            <tr>
+              <td>Quizizz</td>
+              <td>Cuestionarios gamificados con IA y seguimiento académico</td>
+              <td><span class="tag-pill">Todos los niveles</span><span class="tag-pill">Corporativo</span></td>
+              <td><span class="tag-pill pro">IA adaptativa</span><span class="tag-pill pro">Reportes profundos</span></td>
+              <td><span class="tag-pill con">Funciones potentes en Premium</span></td>
+            </tr>
+            <tr>
+              <td>Genially</td>
+              <td>Presentaciones, infografías, escape rooms e itinerarios</td>
+              <td><span class="tag-pill">Secundaria+</span><span class="tag-pill">Corporativo</span></td>
+              <td><span class="tag-pill pro">Diseño profesional</span><span class="tag-pill pro">Inmersión narrativa</span></td>
+              <td><span class="tag-pill con">Curva de aprendizaje</span></td>
+            </tr>
+            <tr>
+              <td>Gimkit</td>
+              <td>Juegos rápidos con economía virtual y sabotajes entre equipos</td>
+              <td><span class="tag-pill">K-12</span><span class="tag-pill">Secundaria</span></td>
+              <td><span class="tag-pill pro">Estrategia financiera</span><span class="tag-pill pro">Dinamismo extremo</span></td>
+              <td><span class="tag-pill con">Rivalidad excesiva</span></td>
+            </tr>
+            <tr>
+              <td>Flippity</td>
+              <td>Google Sheets → juegos de mesa, breakouts, ruletas</td>
+              <td><span class="tag-pill">Docentes</span></td>
+              <td><span class="tag-pill pro">100% gratuito</span><span class="tag-pill pro">Sin registro</span></td>
+              <td><span class="tag-pill con">Dependencia de Sheets</span></td>
+            </tr>
+            <tr>
+              <td>H5P / Lumi</td>
+              <td>Videos interactivos, libros digitales (DUA)</td>
+              <td><span class="tag-pill">Superior</span><span class="tag-pill">Corporativo</span><span class="tag-pill">Diseñadores</span></td>
+              <td><span class="tag-pill pro">Código abierto</span><span class="tag-pill pro">Exportable a LMS</span></td>
+              <td><span class="tag-pill con">Requiere servidor propio</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- QUIZ 4 -->
+    <div class="quiz-block reveal" data-quiz="4">
+      <div class="quiz-inner">
+        <div class="quiz-label"><span class="pulse"></span>Reto interactivo · 04</div>
+        <h3>Un docente necesita una herramienta <strong>100% gratuita, sin registro para estudiantes</strong> y que convierta hojas de cálculo en juegos de mesa virtuales. ¿Cuál es la opción ideal?</h3>
+        <div class="quiz-options">
+          <button class="quiz-opt" data-correct="false"><span class="letter">A</span>Blooket</button>
+          <button class="quiz-opt" data-correct="false"><span class="letter">B</span>Genially</button>
+          <button class="quiz-opt" data-correct="true"><span class="letter">C</span>Flippity.net</button>
+          <button class="quiz-opt" data-correct="false"><span class="letter">D</span>Quizizz</button>
+        </div>
+        <div class="quiz-feedback ok"><strong>✓ Correcto</strong>Flippity.net transforma Google Sheets en juegos de mesa, breakouts o ruletas. Es 100% gratuita, no requiere registro y es extremadamente ligera.</div>
+        <div class="quiz-feedback bad"><strong>✗ Revisa la matriz</strong>La pista clave es "100% gratuita + sin registro + convierte Sheets en juegos". Esa combinación describe únicamente a Flippity.net.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<section>
+  <div class="container">
+    <div class="conclusion reveal">
+      <div class="conclusion-inner">
+        <div class="section-num" style="color:var(--accent-2);justify-content:center">05 · Cierre</div>
+        <h2>El aprendizaje no es un proceso estático,<br>sino una <em>evolución dinámica</em> que acompaña al ser humano toda la vida.</h2>
+        <p>Al diseñar con rigor didáctico, equilibrar narrativa con objetivos pedagógicos y seleccionar la plataforma ideal para cada perfil, convertimos la educación en un viaje significativo donde el error se asimila como mecánica clave para alcanzar el éxito, y el conocimiento se transforma en una herramienta de acción real y transformadora.</p>
+        <div class="stats">
+          <div class="stat"><div class="n">4</div><div class="l">Enfoques pedagógicos integrados</div></div>
+          <div class="stat"><div class="n">9</div><div class="l">Herramientas digitales analizadas</div></div>
+          <div class="stat"><div class="n">∞</div><div class="l">Etapas de la vida cubiertas</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container foot">
+    <div>© 2026 Adriana Alicia Barrios Rodríguez |Universidad San Sebastián | Maestría en Educación | Medios Electrónicos y Ambientes de Aprendizaje </div>
+  </div>
+</footer>
+
+<script>
+  // Hero image
+  document.getElementById('heroImg').src = 'https://image.pollinations.ai/prompt/minimalist%20editorial%20illustration%20of%20gamified%20learning%20ecosystem%2C%20abstract%20geometric%20shapes%20representing%20challenges%20games%20and%20progress%20bars%2C%20warm%20off-white%20background%20with%20deep%20blue%20and%20orange%20accents%2C%20clean%20digital%20architecture%20aesthetic%2C%20flat%20design%2C%20no%20text%2C%20sophisticated%20composition?width=800&height=800&nologo=true';
+
+  // Nav scroll
+  const topnav = document.getElementById('topnav');
+  window.addEventListener('scroll', () => {
+    topnav.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Scroll spy
+  const sections = ['conceptos','mda','etapas','herramientas'].map(id => document.getElementById(id));
+  const navLinks = document.querySelectorAll('[data-nav]');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY + 120;
+    let current = '';
+    sections.forEach(s => { if(s && s.offsetTop <= y) current = s.id; });
+    navLinks.forEach(l => {
+      l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+    });
+  });
+
+  // Reveal on scroll
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Stages tabs
+  const stageBtns = document.querySelectorAll('.stage-btn');
+  const stagePanels = document.querySelectorAll('.stage-panel');
+  stageBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.stage;
+      stageBtns.forEach(b => b.classList.remove('active'));
+      stagePanels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelector(`[data-panel="${target}"]`).classList.add('active');
+    });
+  });
+
+  // Quiz logic
+  const solvedQuizzes = new Set();
+  const totalQuizzes = document.querySelectorAll('[data-quiz]').length;
+  document.querySelectorAll('[data-quiz]').forEach(block => {
+    const opts = block.querySelectorAll('.quiz-opt');
+    const fbOk = block.querySelector('.quiz-feedback.ok');
+    const fbBad = block.querySelector('.quiz-feedback.bad');
+    const qid = block.dataset.quiz;
+    opts.forEach(opt => {
+      opt.addEventListener('click', () => {
+        if(block.dataset.solved === '1') return;
+        const correct = opt.dataset.correct === 'true';
+        opts.forEach(o => o.classList.add('disabled'));
+        if(correct){
+          opt.classList.add('correct');
+          fbOk.classList.add('show');
+        } else {
+          opt.classList.add('wrong');
+          const correctBtn = [...opts].find(o => o.dataset.correct === 'true');
+          correctBtn.classList.add('correct');
+          fbBad.classList.add('show');
+        }
+        block.dataset.solved = '1';
+        solvedQuizzes.add(qid);
+        updateProgress();
+      });
+    });
+  });
+  function updateProgress(){
+    document.getElementById('quizCount').textContent = solvedQuizzes.size;
+    document.getElementById('progressFill').style.width = (solvedQuizzes.size / totalQuizzes * 100) + '%';
+  }
+  updateProgress();
+</script>
+</body>
+</html>
